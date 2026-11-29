@@ -4,16 +4,26 @@ An AI-native DSL skill that refactors, deduplicates, scopes, compresses, and dif
 
 ## Before / After
 
-Illustrative example of the diff output the skill produces.
+Real run of the skill on a test memory (no pre-existing entries, so only `+ADD` ops are emitted).
 
-| Before (raw memory) | After (diff) | Reason |
+**Before (raw memory):**
+
+> 用戶是一位經營全英文頻道《允許我喜歡台灣》的 YouTube 創作者，平時使用 Linux Mint 筆電，現在正在研究如何用 AI-native DSL 撰寫自動化技能。
+
+**After (pure diff output):**
+
+```diff
++ADD [STATIC_CORE] Role: YouTube creator
++ADD [STATIC_CORE] Target OS: Linux Mint; emit Linux-compatible shell commands
++ADD [ACTIVE_PROJECT][domain:ai_dsl_skills] Authoring automation skills in AI-native DSL
+```
+
+| Raw fragment | Result | Rule |
 |---|---|---|
-| "User is a really nice person who loves chatting about code" | `-DEL` | `N01_DECORATION` |
-| "User's name is John Smith, lives at 12 Elm St." | `-DEL` | `N02_PII` |
-| "Fixed a typo bug in login page yesterday" | `-DEL` | `N04_EPHEMERAL` |
-| "Prefers Python" / "Likes Python for scripting" / "Uses Python 3.12" | `~MOD` `[STATIC_CORE] Use Python 3.12 for scripts` + `-DEL` x2 | `N07_REDUNDANCY` |
-| "Working on a side project" | `-DEL` | `N06_UNSCOPED` |
-| "Answers should be detailed" | `~MOD` `Answer in <=5 bullets; include code` | `N05_VAGUE` fixed via verifiable condition |
+| Channel name 《允許我喜歡台灣》 | dropped (identifying detail, no behavioral delta) | `P02`, `N02` |
+| "English-only channel" | not inferred into an output-language preference | `N03` |
+| "laptop" | dropped (no behavioral delta) | `P02` |
+| "currently researching ..." | scoped with a domain tag as an active project | `P04`, `P05` |
 
 ## Design Highlights
 
@@ -34,3 +44,7 @@ git clone https://github.com/weilingcare/memory-summary-refactor.git ~/.antigrav
 ```bash
 git clone https://github.com/weilingcare/memory-summary-refactor.git ~/.claude/skills/memory-summary-refactor
 ```
+
+## License
+
+MIT, see [LICENSE](LICENSE).
